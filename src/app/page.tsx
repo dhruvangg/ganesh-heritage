@@ -5,12 +5,13 @@ import Link from "next/link";
 import { Search, X, Phone, MessageCircle, Pencil, Building, Home } from "lucide-react";
 import { getMembers, defaultMembers, fetchLiveMembers, subscribeMembers, Member } from "@/lib/storage";
 import { PhoneActionModal } from "@/components/PhoneActionModal";
+import { ServicesTab } from "@/components/ServicesTab";
 import { societyConfig, getBlockBadge, getBlockName } from "@/config/society";
 
 export default function DirectoryPage() {
   const [members, setMembers] = useState<Member[]>(defaultMembers);
   const [search, setSearch] = useState("");
-  const [selectedBlock, setSelectedBlock] = useState<string>("ALL");
+  const [selectedBlock, setSelectedBlock] = useState<string>(societyConfig.defaultBlock);
   const [activeModalMember, setActiveModalMember] = useState<Member | null>(null);
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export default function DirectoryPage() {
       }
 
       // Block filter
-      if (selectedBlock !== "ALL" && m.block !== selectedBlock) {
+      if (selectedBlock === "SERVICES" || m.block !== selectedBlock) {
         return false;
       }
 
@@ -113,21 +114,45 @@ export default function DirectoryPage() {
   return (
     <div className="space-y-3.5 pb-20">
       {/* Header */}
-      <header className="flex items-center justify-between pt-1">
+      <header className="flex items-center justify-between pt-1 min-h-[44px]">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
             <span>🏢</span> {societyConfig.name}
           </h1>
           <p className="text-xs text-slate-500 font-medium">{societyConfig.tagline}</p>
         </div>
-        <Link
-          href="/add"
-          className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-theme-primary text-white text-xs font-semibold hover:bg-theme-hover transition active:scale-95 shadow-sm"
-        >
-          <span>+</span> Add Name
-        </Link>
+        {selectedBlock !== "SERVICES" && (
+          <Link
+            href="/add"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-theme-primary text-white text-xs font-semibold hover:bg-theme-hover transition active:scale-95 shadow-sm"
+          >
+            <span>+</span> Add Name
+          </Link>
+        )}
       </header>
 
+      {/* Block Filter Pills & Services Tab */}
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        {[...societyConfig.blocks.map((b) => b.id), "SERVICES"].map((b) => (
+          <button
+            key={b}
+            type="button"
+            onClick={() => setSelectedBlock(b)}
+            className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              selectedBlock === b
+                ? "bg-theme-primary text-white shadow-sm"
+                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {b === "SERVICES" ? "Services" : getBlockName(b)}
+          </button>
+        ))}
+      </div>
+
+      {selectedBlock === "SERVICES" ? (
+        <ServicesTab />
+      ) : (
+        <>
       {/* Search Bar */}
       <div className="relative">
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -147,23 +172,6 @@ export default function DirectoryPage() {
             <X className="w-4 h-4" />
           </button>
         )}
-      </div>
-
-      {/* Block Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-        {["ALL", ...societyConfig.blocks.map((b) => b.id)].map((b) => (
-          <button
-            key={b}
-            onClick={() => setSelectedBlock(b)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-              selectedBlock === b
-                ? "bg-theme-primary text-white shadow-sm"
-                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            {b === "ALL" ? "All Blocks" : getBlockName(b)}
-          </button>
-        ))}
       </div>
 
       {/* Results Count */}
@@ -364,6 +372,8 @@ export default function DirectoryPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* Clean Directory Footer */}
       <footer className="pt-6 pb-2 text-center text-xs text-slate-400 flex items-center justify-center gap-2">

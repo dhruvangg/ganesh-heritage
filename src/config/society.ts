@@ -13,6 +13,13 @@ export interface SocietyBlock {
   badgeClass: string; // Tailwind color styling for pill badge
 }
 
+export interface ServiceContact {
+  id: string;
+  category: string; // e.g. "Security", "Lift"
+  name: string;
+  phone: string;
+}
+
 export interface SocietyConfig {
   name: string;
   shortName: string;
@@ -21,6 +28,7 @@ export interface SocietyConfig {
   description: string;
   defaultBlock: string;
   blocks: SocietyBlock[];
+  services: ServiceContact[];
   limits: {
     maxVehiclesPerFlat: number;
     maxFamilyMembersPerFlat: number;
@@ -115,6 +123,26 @@ export const societyConfig: SocietyConfig = {
     `Searchable resident directory for ${societyName} ${process.env.NEXT_PUBLIC_SOCIETY_TYPE || "Co-operative Housing Society"}`,
   defaultBlock: (process.env.NEXT_PUBLIC_DEFAULT_BLOCK || (parsedBlocks[0] ? parsedBlocks[0].id : "A")).toUpperCase(),
   blocks: parsedBlocks,
+  services: [
+    {
+      id: "security-narendra-kaka",
+      category: "Security",
+      name: "Narendra Kaka",
+      phone: "7874584857",
+    },
+    {
+      id: "security-punitbhai",
+      category: "Security",
+      name: "Punitbhai",
+      phone: "9654596236",
+    },
+    {
+      id: "lift-trio-elevators",
+      category: "Lift",
+      name: "Trio Elevators",
+      phone: "9824653153",
+    },
+  ],
   limits: {
     maxVehiclesPerFlat: Math.max(1, parseInt(process.env.NEXT_PUBLIC_MAX_VEHICLES || "4", 10) || 4),
     maxFamilyMembersPerFlat: Math.max(1, parseInt(process.env.NEXT_PUBLIC_MAX_FAMILY_MEMBERS || "10", 10) || 10),
